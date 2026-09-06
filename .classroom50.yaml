@@ -1,0 +1,12 @@
+schema: "classroom50/repo-config/v1"
+classroom: "ese-6150"
+assignment: "lab-2-automatic-emergency-braking"
+owner:
+  username: "higgins4-sketch"
+  id: 322211975
+  accepted_at: "2026-09-06T15:28:25Z"
+source:
+  owner: "f1tenth"
+  owner_id: 38742763
+  repo: "f1tenth_lab2_template"
+  branch: "main"
