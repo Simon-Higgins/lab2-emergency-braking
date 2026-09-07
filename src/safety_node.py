@@ -79,29 +79,19 @@ class SafetyNode(Node):
         ranges=np.array(scan_msg.ranges)
 
 
-        range_changes_max = np.max(rate_of_range_change,0.0)
-        print(rate_of_range_change)
+        range_changes_max = np.maximum(rate_of_range_change,0)
 
-        
+        mask = range_changes_max > 0
 
-        filtered_range_change = rate_of_range_change[mask]
+        ttc = ranges[mask] / range_changes_max[mask]
 
-
-        filtered_ranges = ranges[mask]
-
-
-
-        TTC_values = filtered_ranges / filtered_range_change
-        print(np.min(TTC_values))
+        print(np.min(ttc))
         
         
-        if np.any(TTC_values <= 1):
+        if np.any(ttc <= 1):
             ack_msg = AckermannDriveStamped()
             ack_msg.drive.speed = 0.0
             self.publisher_.publish(ack_msg)
-
-        #Todo publish command to brake
-
         pass
 
 def main(args=None):
