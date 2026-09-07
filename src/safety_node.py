@@ -52,6 +52,17 @@ class SafetyNode(Node):
 
         if self.speed <=0.0:
             return
+        self.publisher_ = self.create_publisher(AckermannDriveStamped,'/drive',10)
+
+    def odom_callback(self,odom_msg):
+        #Todo Update Current Speed
+        self.speed=odom_msg.twist.twist.linear.x
+
+    def scan_callback(self,scan_msg):
+        #Todo calculate TTC
+
+        if self.speed <=0.0:
+            return
 
         scan_msg_angle_min = scan_msg.angle_min
 
@@ -62,13 +73,16 @@ class SafetyNode(Node):
         vectorized_angles = np.arange(scan_msg_angle_min,scan_msg_angle_max,
         scan_msg_angle_increment)
 
-        rate_of_range_change = np.cos(vectorized_angles) * self.speed
-        rate_of_range_change = rate_of_range_change * -1
+        rate_of_range_change = (np.cos(vectorized_angles) * self.speed)
+        rate_of_range_change = -1 * rate_of_range_change
 
         ranges=np.array(scan_msg.ranges)
 
 
-        mask = rate_of_range_change > 0.01
+        range_changes_max = np.max(rate_of_range_change,0.0)
+        print(rate_of_range_change)
+
+        
 
         filtered_range_change = rate_of_range_change[mask]
 
@@ -78,7 +92,7 @@ class SafetyNode(Node):
 
 
         TTC_values = filtered_ranges / filtered_range_change
-        print(TTC_values)
+        print(np.min(TTC_values))
         
         
         if np.any(TTC_values <= 1):
