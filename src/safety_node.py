@@ -52,17 +52,6 @@ class SafetyNode(Node):
 
         if self.speed <=0.0:
             return
-        self.publisher_ = self.create_publisher(AckermannDriveStamped,'/drive',10)
-
-    def odom_callback(self,odom_msg):
-        #Todo Update Current Speed
-        self.speed=odom_msg.twist.twist.linear.x
-
-    def scan_callback(self,scan_msg):
-        #Todo calculate TTC
-
-        if self.speed <=0.0:
-            return
 
         scan_msg_angle_min = scan_msg.angle_min
 
