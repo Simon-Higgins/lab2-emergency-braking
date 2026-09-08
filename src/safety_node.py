@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import rclpy 
 from rclpy.node import Node
-
 import numpy as np
 from sensor_msgs.msg import LaserScan
 from nav_msgs.msg import Odometry
@@ -24,7 +23,7 @@ class SafetyNode(Node):
         Note that the x component of the linear velocity is the speed
         """
 
-        self.speed=0.0
+        self.speed=0
         #ToDo create ROS subscribers and publishers
 
         self.odom_subscription = self.create_subscription(
@@ -50,32 +49,31 @@ class SafetyNode(Node):
     def scan_callback(self,scan_msg):
         #Todo calculate TTC
 
-        if self.speed <=0.0:
+        if self.speed <=0:
             return
 
         scan_msg_angle_min = scan_msg.angle_min
 
         scan_msg_angle_max = scan_msg.angle_max
 
-        scan_msg_angle_increment = scan_msg.angle_increment
-
-        vectorized_angles = np.arange(scan_msg_angle_min,scan_msg_angle_max,
-        scan_msg_angle_increment)
-
-        rate_of_range_change = (np.cos(vectorized_angles) * self.speed)
-        rate_of_range_change = -1 * rate_of_range_change
-
         ranges=np.array(scan_msg.ranges)
 
+        vectorized_angles = np.linspace(scan_msg_angle_min,scan_msg_angle_max, num= len(ranges))
 
-        range_changes_max = np.maximum(rate_of_range_change,0)
+        rate_of_range_change = np.cos(vectorized_angles) * -1 * self.speed
 
-        mask = range_changes_max > 0
+        positive_range_changes = np.maximum(rate_of_range_change,0)
 
-        ttc = ranges[mask] / range_changes_max[mask]
+        mask = (positive_range_changes > 0.01) & (np.isfinite(ranges))
 
-        print(np.min(ttc))
+        ttc = ranges[mask] / positive_range_changes[mask]
         
+        if ttc.size != 0:
+            print(np.min(ttc))
+        print("range min:", np.min(ranges))
+        print("range max:", np.max(ranges))
+        print("number inf:", np.sum(np.isinf(ranges)))
+        print("number finite:", np.sum(np.isfinite(ranges)))
         
         if np.any(ttc <= 1):
             ack_msg = AckermannDriveStamped()
