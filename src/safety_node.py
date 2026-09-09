@@ -75,7 +75,7 @@ class SafetyNode(Node):
         print("number inf:", np.sum(np.isinf(ranges)))
         print("number finite:", np.sum(np.isfinite(ranges)))
         
-        if np.any(ttc <= 1):
+        if np.any(ttc <= 0.3):
             ack_msg = AckermannDriveStamped()
             ack_msg.drive.speed = 0.0
             self.publisher_.publish(ack_msg)

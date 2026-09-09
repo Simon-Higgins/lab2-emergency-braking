@@ -6,7 +6,7 @@ def generate_launch_description():
     return LaunchDescription([
         
         Node(
-        package = 'lab2_pkg',
+        package = 'safety_node',
         name='safety',
         executable='safety_node.py',        
         )])
