@@ -64,9 +64,9 @@ class SafetyNode(Node):
 
         rate_of_range_change = np.cos(vectorized_angles) * self.speed
 
-        mask = (positive_range_changes > 0.01) & (np.isfinite(ranges))
+        mask = (rate_of_range_change> 0.01) & (np.isfinite(ranges))
 
-        ttc = ranges[mask] / positive_range_changes[mask]
+        ttc = ranges[mask] / rate_of_range_change[mask]
         
         if ttc.size != 0:
             print(np.min(ttc))
@@ -75,7 +75,7 @@ class SafetyNode(Node):
         print("number inf:", np.sum(np.isinf(ranges)))
         print("number finite:", np.sum(np.isfinite(ranges)))
         
-        if np.any(ttc <= 0.3):
+        if np.any(ttc <= 1):
             ack_msg = AckermannDriveStamped()
             ack_msg.drive.speed = 0.0
             self.publisher_.publish(ack_msg)
