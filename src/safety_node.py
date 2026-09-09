@@ -56,13 +56,13 @@ class SafetyNode(Node):
 
         scan_msg_angle_max = scan_msg.angle_max
 
+        scan_msg_increment = scan_msg.angle_increment
+
         ranges=np.array(scan_msg.ranges)
 
-        vectorized_angles = np.linspace(scan_msg_angle_min,scan_msg_angle_max, num= len(ranges))
+        vectorized_angles = np.arange(scan_msg_angle_min,scan_msg_angle_max, scan_msg_increment)
 
-        rate_of_range_change = np.cos(vectorized_angles) * -1 * self.speed
-
-        positive_range_changes = np.maximum(rate_of_range_change,0)
+        rate_of_range_change = np.cos(vectorized_angles) * self.speed
 
         mask = (positive_range_changes > 0.01) & (np.isfinite(ranges))
 
